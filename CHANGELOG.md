@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-09-22
+
+### Fixed
+
+- **Watchdog 12-day silent failure due to path encoding bug.** When the watchdog task was
+  registered (v1.5.2), non-ASCII characters in the repo path were corrupted by Windows
+  `Register-ScheduledTask` / `schtasks /create` (both convert UTF-8 path bytes to GBK,
+  producing mojibake). The task ran every 15 minutes but `conhost.exe` could never find
+  the script, so the log stayed empty for 12 days after the last healthy entry
+  (2026-09-10). After an OpenClaw upgrade wiped `dist/` on ~Sep 22, the enhancement
+  disappeared and the watchdog could not self-heal.
+
+  **Fix**: the `-Install` path now resolves the script directory to its **8.3 short path**
+  (e.g. `MODELS~1`) before passing it to the task action, which contains only ASCII
+  characters and survives any encoding conversion. The short path is obtained via
+  `Scripting.FileSystemObject.ShortPath` with a graceful fallback.
+
+### Changed
+
+- Version bump to 1.6.0 (the watchdog fix is a meaningful reliability improvement).
+
+## [1.5.3] - 2026-09-11
+
+### Fixed
+
+- ClawHub artifact now includes `scripts/` directory (the publish-core filter was too
+  aggressive and excluded the `scripts/` folder from the ClawHub package).
+
+## [1.5.2] - 2026-09-11
+
+### Changed
+
+- Watchdog launcher switched from VBScript (`pcl-run-hidden.vbs`) to `conhost.exe --headless`
+  (Windows 11+), eliminating the VBScript dependency and the VBScriptDeprecationAlert warnings.
+
 ## [1.5.1] - 2026-09-10
 
 ### Fixed

@@ -156,8 +156,20 @@ if ($Install) {
     # Launch through conhost.exe --headless: no console window, no VBScript dependency.
     # conhost.exe --headless creates a headless console host (Windows 11+),
     # eliminating both the brief flash and the VBScriptDeprecationAlert warnings.
+    #
+    # IMPORTANT: use 8.3 short path for the script because Register-ScheduledTask and
+    # schtasks /create both corrupt non-ASCII characters (Chinese path "仓库" becomes
+    # mojibake "浠撳簱"), making the task silently fail for 12 days.
     $exe = Join-Path $env:SystemRoot 'System32\conhost.exe'
     $psScript = Join-Path $scriptDir 'pcl-watchdog.ps1'
+    # Resolve 8.3 short path to avoid encoding issues with Chinese characters
+    try {
+        $fso = New-Object -ComObject Scripting.FileSystemObject
+        $shortDir = $fso.GetFolder($scriptDir).ShortPath
+        $psScript = Join-Path $shortDir 'pcl-watchdog.ps1'
+    } catch {
+        # Fallback: use original path (may fail if non-ASCII chars present)
+    }
     $argument = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Repair -Quiet' -f $psScript
     $ok = $false
     try {
