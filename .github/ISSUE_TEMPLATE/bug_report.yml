@@ -20,9 +20,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: InfinityContext version
-      description: The `version` in SKILL.md frontmatter, or the ClawHub version
-      placeholder: "1.8.2"
+      label: ModelSelectorOpenClaw version
+      description: The `version` in SKILL.md frontmatter, the git tag, or the ClawHub version
+      placeholder: "1.6.0"
     validations:
       required: true
   - type: dropdown
@@ -42,15 +42,15 @@ body:
   - type: input
     id: os
     attributes:
-      label: Operating system and Python version
-      placeholder: "Windows 11 26200, Python 3.13.0"
+      label: Operating system and PowerShell version
+      placeholder: "Windows 11, PowerShell 5.1"
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: Include the exact command and the JSON result if there is one (redacted).
+      description: Include the exact command and its console output (redacted).
     validations:
       required: true
   - type: textarea
@@ -64,7 +64,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Run `python3 scripts/session_to_sqlite.py ...`
+        1. Run `powershell -ExecutionPolicy Bypass -File scripts/pcl-patch.ps1`
         2. See error ...
     validations:
       required: true

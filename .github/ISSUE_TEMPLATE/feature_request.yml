@@ -6,9 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        InfinityContext stays deliberately small: the published package is a portable
-        Python core with no network, no shell and no subprocesses. Requests that keep
-        that boundary are much easier to accept.
+        ModelSelectorOpenClaw stays deliberately small: a browser-side enhancement (one
+        injected `<script>` line + one JS asset) plus a local PowerShell installer that
+        patches the local Control UI. Requests that stay inside that documented change
+        surface are much easier to accept.
   - type: textarea
     id: problem
     attributes:
@@ -33,5 +34,5 @@ body:
     attributes:
       label: Package boundary
       options:
-        - label: This can be done without adding network access, a shell, or subprocesses to the portable core
+        - label: This can be done inside the documented change surface (one script line in index.html + assets/pcl-model-picker.v*.js; no packaged OpenClaw files, no external network, no telemetry)
           required: false

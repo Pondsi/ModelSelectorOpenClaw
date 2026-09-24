@@ -155,7 +155,7 @@ the newer build and reload themselves.
 - **Script cannot find the Control UI**: pass `-Dist` explicitly. On Linux/macOS use pwsh
   and the POSIX candidate paths (already built in).
 - **Restock check**: `Select-String pcl-model-picker <dist>\index.html` should show exactly
-  one `<script defer src="./assets/pcl-model-picker.v7.js?h=…">` line.
+  one `<script defer src="./assets/pcl-model-picker.v8.js?h=…">` line.
 
 ## Files
 

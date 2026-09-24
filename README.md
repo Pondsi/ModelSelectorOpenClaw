@@ -130,13 +130,23 @@ On Windows you can make this automatic: the GitHub package ships
 installer (scheduled task `BigLobster-PclModelPickerRepair`). The browser side then reloads
 by itself, so an upgrade heals with no manual step.
 
+**Risk & control**: the task is unattended (every 15 min, `-ExecutionPolicy Bypass`) and
+re-injects JavaScript into the local Control UI — a tampered local repo copy would become a
+supply-chain problem. Before every repair the watchdog verifies the SHA-256 of the installer
+and the injected JS against pinned values (cross-checked with `checksums.txt`) and refuses to
+inject on any mismatch, writing an alert to
+`%USERPROFILE%\.openclaw\logs\pcl-model-picker-watchdog.alert.log`. Uninstall everything with
+`powershell -ExecutionPolicy Bypass -File platform\pcl-watchdog.ps1 -Uninstall` (removes the
+task) and `powershell -ExecutionPolicy Bypass -File scripts/pcl-patch.ps1 -Remove` (removes the
+injection). Full risk model: [platform/README.md](https://github.com/Pondsi/ModelSelectorOpenClaw/blob/main/platform/README.md).
+
 ### Which package should I install?
 
 | | GitHub release | ClawHub artifact |
 |---|---|---|
 | Contents | Full project (skill + `platform/` watchdog + `.github/` templates) | Portable core (`SKILL.md`, docs, `scripts/`, `sponsors/`) |
 | Use when | You want the repo, auto-repair, issue templates, history | Your agent installs skills from ClawHub |
-| Version | Same tag (`v1.5.1`) | Same tag (`v1.5.1`) |
+| Version | Same tag (`v1.6.0`) | Same tag (`v1.6.0`) |
 
 Both contain the same installer and enhancement script; the GitHub repo additionally ships
 Windows-only tooling (the auto-repair watchdog) and GitHub-only files (issue templates,
@@ -250,13 +260,21 @@ Windows 上可以让它全自动：GitHub 包自带 [`platform/pcl-watchdog.ps1`
 发现注入被覆盖就自动重跑安装器（计划任务 `BigLobster-PclModelPickerRepair`）；浏览器端再
 自行重载，升级后无需任何手动操作。
 
+**风险与控制**：该计划任务无人值守（默认每 15 分钟、`-ExecutionPolicy Bypass`）自动向本地
+Control UI 重注入 JS —— 本地仓库副本若被篡改会被放大成供应链问题。为此每次修复前看门狗都会
+校验安装器与增强脚本的 SHA-256（内置固定值 + 与 `checksums.txt` 交叉核对），不匹配即**拒绝
+注入**并把告警写入 `%USERPROFILE%\.openclaw\logs\pcl-model-picker-watchdog.alert.log`。彻底
+卸载：`powershell -ExecutionPolicy Bypass -File platform\pcl-watchdog.ps1 -Uninstall`（删任务）
++ `powershell -ExecutionPolicy Bypass -File scripts/pcl-patch.ps1 -Remove`（删注入）。风险模型
+详见 [platform/README.md](https://github.com/Pondsi/ModelSelectorOpenClaw/blob/main/platform/README.md)。
+
 ### 该装哪个包？
 
 | | GitHub 仓库 | ClawHub 制品 |
 |---|---|---|
 | 内容 | 完整项目（技能 + `platform/` 看门狗 + `.github/` 模板） | 可移植核心（`SKILL.md`、文档、`scripts/`、`sponsors/`） |
 | 适合 | 想看仓库、要自动修复、提 issue、跟历史 | Agent 从 ClawHub 装技能 |
-| 版本 | 同一 tag（`v1.5.1`） | 同一 tag（`v1.5.1`） |
+| 版本 | 同一 tag（`v1.6.0`） | 同一 tag（`v1.6.0`） |
 
 两者含相同的安装脚本与增强脚本；GitHub 仓库额外包含 Windows 专属工具（自动修复看门狗）与
 GitHub 专属文件（issue 模板、安全策略）。

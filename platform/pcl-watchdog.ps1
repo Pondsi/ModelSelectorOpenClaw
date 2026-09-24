@@ -11,7 +11,7 @@
 #   powershell -ExecutionPolicy Bypass -File pcl-watchdog.ps1 -Check       # report only, exit 0/10
 #   powershell -ExecutionPolicy Bypass -File pcl-watchdog.ps1 -Repair      # check and repair if needed
 #   powershell -ExecutionPolicy Bypass -File pcl-watchdog.ps1 -Install     # register the scheduled task
-#                                     (launched through the bundled pcl-run-hidden.vbs,
+#                                     (launched through conhost.exe --headless on Windows 11+,
 #                                      so no console window ever flashes)
 #   powershell -ExecutionPolicy Bypass -File pcl-watchdog.ps1 -Uninstall   # remove the scheduled task
 #   powershell -ExecutionPolicy Bypass -File pcl-watchdog.ps1 -Status      # show task + last log lines
@@ -44,6 +44,7 @@ $repoRoot = Split-Path -Parent $scriptDir
 $patchScript = Join-Path (Join-Path $repoRoot 'scripts') 'pcl-patch.ps1'
 $logDir = Join-Path $env:USERPROFILE '.openclaw\logs'
 $logFile = Join-Path $logDir 'pcl-model-picker-watchdog.log'
+$alertFile = Join-Path $logDir 'pcl-model-picker-watchdog.alert.log'
 
 function Write-Log {
     param([string]$Message, [string]$Level = 'INFO')
@@ -56,6 +57,15 @@ function Write-Log {
         if ($all.Count -gt 200) { $all[-200..-1] | Set-Content -Path $logFile -Encoding UTF8 }
     } catch { }
     if (-not $Quiet) { Write-Host $line }
+}
+
+function Write-Alert {
+    param([string]$Message)
+    Write-Log $Message 'ERROR'
+    try {
+        if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+        Add-Content -Path $alertFile -Value ('{0} [ALERT] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message) -Encoding UTF8
+    } catch { }
 }
 
 function Find-ControlUiDir {
@@ -136,6 +146,46 @@ function Invoke-Repair {
     return ($out | Out-String).Trim()
 }
 
+# ---- source integrity (supply-chain hardening) ----
+# Known-good SHA-256 of every file this watchdog executes or copies into the
+# Control UI. When releasing a new scripts/ build, update this table and
+# checksums.txt together. A mismatch or an unknown build blocks the repair
+# (fail closed) and raises an alert instead of injecting anything.
+$pinnedSha256 = @{
+    'scripts/pcl-patch.ps1'          = 'bd63c29ac53d0dff579d3e55dd679efc13370b876ecf16656af79164d1f694cf'
+    'scripts/pcl-model-picker.v6.js' = '0c2ceb8c4a5d6dc7a84346666cafde7ed3a13fdbb09024bb4172730f94fcfc3a'
+    'scripts/pcl-model-picker.v7.js' = 'b58534b1b0b04535f2151d5e41ba3eb49392b24d29faf73af8351e3023aefe44'
+    'scripts/pcl-model-picker.v8.js' = '84d1ba1538975160a112cddf9d34b477a6b5eb967386ba8ec818de1abf263fe5'
+}
+
+function Test-SourceIntegrity {
+    param([pscustomobject]$Expected)
+    # returns $null when OK, otherwise the blocking reason
+    foreach ($rel in @('scripts/pcl-patch.ps1', ('scripts/{0}' -f $Expected.File))) {
+        $path = Join-Path $repoRoot ($rel -replace '/', '\')
+        if (-not (Test-Path $path)) { return ('missing source file: {0}' -f $rel) }
+        $want = $pinnedSha256[$rel]
+        if (-not $want) {
+            return ('no pinned SHA-256 for {0} (unknown build). New release? Update the $pinnedSha256 table in pcl-watchdog.ps1 and checksums.txt.' -f $rel)
+        }
+        $got = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
+        if ($got -ne $want) {
+            return ('SHA-256 mismatch for {0}: pinned {1}..., found {2}...' -f $rel, $want.Substring(0, 12), $got.Substring(0, 12))
+        }
+        # second opinion: the published manifest, when it lists the file
+        $manifest = Join-Path $repoRoot 'checksums.txt'
+        if (Test-Path $manifest) {
+            foreach ($line in Get-Content $manifest) {
+                $p = $line -split '\s+', 2
+                if ($p.Count -eq 2 -and ($p[1] -replace '\\', '/') -eq $rel -and $p[0].ToLower() -ne $got) {
+                    return ('checksums.txt disagrees for {0}; repository copy looks tampered or corrupt' -f $rel)
+                }
+            }
+        }
+    }
+    return $null
+}
+
 # ---- actions ----
 
 if ($Uninstall) {
@@ -158,8 +208,8 @@ if ($Install) {
     # eliminating both the brief flash and the VBScriptDeprecationAlert warnings.
     #
     # IMPORTANT: use 8.3 short path for the script because Register-ScheduledTask and
-    # schtasks /create both corrupt non-ASCII characters (Chinese path "仓库" becomes
-    # mojibake "浠撳簱"), making the task silently fail for 12 days.
+    # schtasks /create both corrupt non-ASCII characters in the path (the UTF-8 bytes get
+    # decoded as GBK mojibake), making the task silently fail for 12 days (see CHANGELOG).
     $exe = Join-Path $env:SystemRoot 'System32\conhost.exe'
     $psScript = Join-Path $scriptDir 'pcl-watchdog.ps1'
     # Resolve 8.3 short path to avoid encoding issues with Chinese characters
@@ -199,6 +249,10 @@ if ($Status) {
         & schtasks /query /tn $taskName /fo list 2>$null | Select-Object -First 6 | ForEach-Object { Write-Host ("  " + $_) }
         Write-Host ("[PCL-WD] log: {0}" -f $logFile)
         if (Test-Path $logFile) { Get-Content $logFile -Tail 10 | ForEach-Object { Write-Host ("  " + $_) } }
+        if (Test-Path $alertFile) {
+            Write-Host ("[PCL-WD] alert log: {0}" -f $alertFile)
+            Get-Content $alertFile -Tail 5 | ForEach-Object { Write-Host ("  " + $_) }
+        }
     }
     exit 0
 }
@@ -221,6 +275,12 @@ try {
         if (-not $Quiet) { Write-Host ("[PCL-WD] needs repair: {0}" -f $state.Reason) }
         exit 10
     }
+    $integrity = Test-SourceIntegrity -Expected $expected
+    if ($integrity) {
+        Write-Alert ('repair blocked (source integrity): {0}' -f $integrity)
+        if (-not $Quiet) { Write-Host ('[PCL-WD] ERROR: repair blocked: {0}' -f $integrity) }
+        exit 1
+    }
     Write-Log ("repairing: {0} ({1})" -f $state.Reason, $dir) 'WARN'
     $out = Invoke-Repair -ControlUiDir $dir
     $after = Test-Injection -ControlUiDir $dir -Expected $expected
@@ -229,11 +289,11 @@ try {
         if (-not $Quiet) { Write-Host '[PCL-WD] repaired: injection restored' }
         exit 10
     }
-    Write-Log ("repair did not take effect: {0} :: {1}" -f $after.Reason, $out) 'ERROR'
+    Write-Alert ('repair did not take effect: {0} :: {1}' -f $after.Reason, $out)
     if (-not $Quiet) { Write-Host ("[PCL-WD] ERROR: repair failed ({0})" -f $after.Reason) }
     exit 1
 } catch {
-    Write-Log ("error: {0}" -f $_.Exception.Message) 'ERROR'
+    Write-Alert ('error: {0}' -f $_.Exception.Message)
     if (-not $Quiet) { Write-Host ("[PCL-WD] ERROR: {0}" -f $_.Exception.Message) }
     exit 1
 }
