@@ -87,7 +87,7 @@ powershell -ExecutionPolicy Bypass -File scripts/pcl-patch.ps1
 
 - The script auto-detects the Control UI directory (npm root -g, common prefixes, or the
   `openclaw` CLI on PATH). Non-standard layout: pass `-Dist "<...>\dist\control-ui"`.
-- Done when it prints `[PCL] 完成` / `Done` plus the injected tag line.
+- Done when it prints `[PCL] Done` plus the injected tag line.
 - Then reload the Control UI tab once (**F5 is enough**). From this version on, later patches
   are picked up automatically: the injected script polls the app shell and reloads the tab
   when the server is newer (never downgrades, never interrupts typing).
@@ -166,33 +166,7 @@ MIT License with mandatory attribution — credit **Pondsi**. See [LICENSE](LICE
 
 ---
 
-## 简体中文
 
-（概要 —— 安装 / 验证 / 卸载命令与 **English** 节完全一致，不再重复）
-
-把 Control UI 聊天输入框的模型选择器，从官方「按供应商分组的扁平长列表」升级为
-「**左列供应商导航 + 右列仅显示该供应商模型**」的双列 master-detail 布局，并隐藏菜单内与
-选模型无关的「此聊天使用的账户」行。纯浏览器端增强：只向 `index.html` 注入一行 `<script>`
-并新增一个独立 JS 文件，随时可一键卸载。
-
-- **可拉伸 + 记住尺寸**（v1.5.0）：拖右下角手柄即可左右 + 上下调整菜单大小，尺寸记住、
-  下次打开自动恢复；双击手柄复位。
-- **长模型名可读**：悬停显示完整名称，拉宽即可一眼看全。
-- 两列各自独立滚动（结构性 CSS Grid）；主题跟随官方设计 token；所有 DOM 写操作带状态门控，零自激。
-- 样式自愈 + 1 秒心跳；已打开的页面会自动感知服务端更新并重载（不降级、不打断输入）。
-
-## 繁體中文
-
-（摘要 —— 安裝 / 驗證 / 卸載指令與 **English** 節完全相同，不再重複）
-
-將 Control UI 聊天輸入框的模型選擇器，從官方「依供應商分組的扁平長清單」升級為
-「**左欄供應商導覽 + 右欄僅顯示該供應商模型**」的兩欄 master-detail 版面，並隱藏選單內與
-選模型無關的「此聊天使用的帳號」列。純瀏覽器端增強，可一鍵卸載。
-
-- **可拉伸 + 記住尺寸**（v1.5.0）：拖右下角控點即可左右 + 上下調整大小，尺寸記住、
-  下次開啟自動回復；雙擊控點復位。
-- 名稱過長時以滑鼠懸停顯示完整名稱。
-- 兩欄各自獨立捲動；主題跟隨官方設計 token；零自激。
 
 ## 한국어
 
@@ -266,7 +240,3 @@ utilisé dans ce chat ». Amélioration purement côté navigateur, désinstalla
   (double-clic sur la poignée = réinitialiser).
 - Les noms longs s'affichent en entier au survol.
 - Les colonnes défilent indépendamment ; le thème suit les tokens officiels.
-
----
-
-Pondsi (+MiMo-v2.5 +deepseek-v4.1-flash-expires-on-0910 +GLM5.3-flash) — automatically committed by OpenClaw

@@ -394,5 +394,3 @@ sections **[English](#english)** et **[简体中文](#简体中文)** (commandes
 - 📣 Share with friends and colleagues
 
 See [SPONSORS.md](SPONSORS.md) · MIT License with mandatory attribution — see [LICENSE](LICENSE).
-
-Pondsi (+MiMo-v2.5 +deepseek-v4.1-flash-expires-on-0910 +GLM5.3-flash) — automatically committed by OpenClaw

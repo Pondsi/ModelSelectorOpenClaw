@@ -71,9 +71,9 @@ Only the same two paths as the core installer — it never edits OpenClaw's pack
 
 When everything already matches, it writes nothing (read-only check, no installer run).
 
-## Security notes / 安全说明
+## Security notes
 
-**Risk you accept with `-Install` / 装上计划任务即接受的风险**: the task is unattended and
+**Risk you accept with `-Install`**: the task is unattended and
 re-runs `scripts\pcl-patch.ps1` every 15 minutes with `-ExecutionPolicy Bypass`, injecting
 JavaScript into the local Control UI. That is a supply-chain surface: a **tampered local
 repository copy** could inject arbitrary JS into your Control UI automatically.
@@ -91,7 +91,7 @@ repository copy** could inject arbitrary JS into your Control UI automatically.
   `pcl-watchdog.ps1` **and** recompute `checksums.txt`; otherwise the watchdog (by design)
   refuses to inject the new build.
 
-**Uninstall / 卸载**:
+**Uninstall**:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File platform\pcl-watchdog.ps1 -Uninstall   # remove the scheduled task
@@ -99,24 +99,22 @@ schtasks /query /tn BigLobster-PclModelPickerRepair                             
 powershell -ExecutionPolicy Bypass -File scripts\pcl-patch.ps1 -Remove          # remove the injected tag + assets
 ```
 
-## Chinese summary / 中文说明
+## Summary
 
-**问题**：`npm i -g openclaw@新版本` 会整个替换 `dist/control-ui/`，注入标签和增强脚本一起被删，
-模型选择器就悄悄退回原样。
+**Problem**: `npm i -g openclaw@<new version>` replaces the whole `dist/control-ui/`; the injected tag and the enhancement script are deleted together,
+so the model picker silently reverts to stock.
 
-**做法**：本看门狗比对 `index.html` 里的注入标签与包内脚本（文件名 + 内容指纹），只有缺失或
-过期时才重跑安装器；注册成计划任务后，升级几分钟内自动修复，浏览器端再自动重载页面 ——
-全程无需手动操作。
+**Approach**: this watchdog compares the injected tag in `index.html` with the packaged script (filename + content fingerprint) and only re-runs the
+installer when something is missing or stale. Once registered as a scheduled task, upgrades are repaired within minutes and the browser side
+auto-reloads the page — no manual steps.
 
-**常用命令**：`-Check` 只检查（0=正常 / 10=需修复）、`-Repair` 检查并修复、`-Install` 注册
-计划任务（默认每 15 分钟）、`-Uninstall` 删除任务、`-Status` 查看任务与最近日志。
+**Common commands**: `-Check` report only (0=healthy / 10=needs repair), `-Repair` check and fix, `-Install` register the scheduled task
+(default every 15 minutes), `-Uninstall` remove the task, `-Status` inspect the task and recent logs.
 
-**无黑窗**：`-Install` 注册的动作是 `conhost.exe --headless` 包裹 `powershell.exe`
-（Windows 11+，无控制台窗口、无 VBScript 依赖；旧的 `pcl-run-hidden.vbs` 自 v1.5.2 起不再
-随包发布），避免 Task Scheduler 直接启动 `powershell.exe` 时每 15 分钟闪一次黑窗；脚本路径
-会先解析为 8.3 短路径（纯 ASCII），含中文的仓库路径也不会再被 `schtasks` 转码破坏。旧任务
-若注册方式不同，用管理员 PowerShell 重跑一次 `-Install` 即可覆盖。
+**No console flash**: `-Install` registers a `conhost.exe --headless` wrapper around `powershell.exe`
+(Windows 11+, no console window, no VBScript dependency; the old `pcl-run-hidden.vbs` has not shipped since v1.5.2),
+avoiding a black console flash every 15 minutes when Task Scheduler starts `powershell.exe` directly. The script path is
+resolved to an 8.3 short path (pure ASCII) first, so repo paths with non-ASCII characters are no longer broken by `schtasks` encoding.
+If an old task was registered differently, re-run `-Install` once from an elevated PowerShell to overwrite it.
 
-**只碰两处文件**：`index.html` 一行注入标签 + `assets/` 里的增强脚本；一切正常时零写入。
-
-Pondsi (+MiMo-v2.5 +deepseek-v4.1-flash-expires-on-0910 +GLM5.3-flash) — automatically committed by OpenClaw
+**Touches only two files**: one injected tag line in `index.html` + the enhancement script under `assets/`; zero writes when everything is healthy.
