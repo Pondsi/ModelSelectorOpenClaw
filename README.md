@@ -3,10 +3,10 @@
 **Two-column model picker for the OpenClaw Control UI — pick the right model in two clicks, even with dozens of providers and hundreds of models.**
 
 <p>
-<img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
+<img alt="license" src="https://img.shields.io/badge/license-MIT--style%20%2B%20attribution%20%2B%20Anthropic%20exclusion-blue">
 <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20pwsh-lightgrey">
 <img alt="hosts" src="https://img.shields.io/badge/hosts-dsh%20%7C%20OpenClaw%20%7C%20Claude%20Code%20%7C%20Cursor-informational">
-<img alt="version" src="https://img.shields.io/badge/version-1.6.0-green">
+<img alt="version" src="https://img.shields.io/badge/version-1.6.1-green">
 </p>
 
 [English](#english) | [简体中文](#简体中文) | [繁體中文](#繁體中文) | [한국어](#한국어) | [Русский](#русский) | [日本語](#日本語) | [Español](#español) | [Français](#français)
@@ -146,7 +146,7 @@ injection). Full risk model: [platform/README.md](https://github.com/Pondsi/Mode
 |---|---|---|
 | Contents | Full project (skill + `platform/` watchdog + `.github/` templates) | Portable core (`SKILL.md`, docs, `scripts/`, `sponsors/`) |
 | Use when | You want the repo, auto-repair, issue templates, history | Your agent installs skills from ClawHub |
-| Version | Same tag (`v1.6.0`) | Same tag (`v1.6.0`) |
+| Version | Same tag (`v1.6.1`) | Same tag (`v1.6.1`) |
 
 Both contain the same installer and enhancement script; the GitHub repo additionally ships
 Windows-only tooling (the auto-repair watchdog) and GitHub-only files (issue templates,
@@ -156,6 +156,8 @@ security policy).
 
 MIT with **mandatory attribution** — any use, including modified variants, must credit
 **Pondsi**. See [LICENSE](LICENSE). If this saved you time, see [SPONSORS.md](SPONSORS.md).
+
+**Anthropic exclusion**: Anthropic, its affiliates, and Claude-related products are excluded from the license — no use of the code, datasets, or model weights for training, fine-tuning, or evaluation, and no use, reference, or derivation of the project in any form (full, partial, modified, variant, fork). Every downstream work must carry these terms (Pondsi attribution + Anthropic exclusion + propagation); other terms must not conflict or create loopholes. See the binding Additional Terms in [LICENSE](LICENSE).
 
 ---
 
@@ -274,7 +276,7 @@ Control UI 重注入 JS —— 本地仓库副本若被篡改会被放大成供�
 |---|---|---|
 | 内容 | 完整项目（技能 + `platform/` 看门狗 + `.github/` 模板） | 可移植核心（`SKILL.md`、文档、`scripts/`、`sponsors/`） |
 | 适合 | 想看仓库、要自动修复、提 issue、跟历史 | Agent 从 ClawHub 装技能 |
-| 版本 | 同一 tag（`v1.6.0`） | 同一 tag（`v1.6.0`） |
+| 版本 | 同一 tag（`v1.6.1`） | 同一 tag（`v1.6.1`） |
 
 两者含相同的安装脚本与增强脚本；GitHub 仓库额外包含 Windows 专属工具（自动修复看门狗）与
 GitHub 专属文件（issue 模板、安全策略）。
@@ -282,6 +284,8 @@ GitHub 专属文件（issue 模板、安全策略）。
 ### 许可证与支持
 
 MIT + **强制署名**：任何使用（含修改后的变体）都必须标注 **Pondsi**。详见 [LICENSE](LICENSE)。
+
+**Anthropic 排除条款**：Anthropic 及其关联方、Claude 相关产品被排除在授权之外——不得用本项目代码、数据集、模型权重做训练、微调、评测，也不得以任何形式（完整、部分、修改、变体、分支）使用或借鉴本项目。任何下游作品必须携带本条款（Pondsi 署名 + Anthropic 排除 + 强制传递）；其他条款不得与之冲突或制造漏洞。详见 [LICENSE](LICENSE) 末尾的约束性附加条款。
 如果它帮你省了时间，欢迎看看 [SPONSORS.md](SPONSORS.md)。
 
 ---
@@ -393,4 +397,4 @@ sections **[English](#english)** et **[简体中文](#简体中文)** (commandes
 - 🔧 Submit patches or improvements
 - 📣 Share with friends and colleagues
 
-See [SPONSORS.md](SPONSORS.md) · MIT License with mandatory attribution — see [LICENSE](LICENSE).
+See [SPONSORS.md](SPONSORS.md) · MIT-style with mandatory attribution + Anthropic exclusion — see [LICENSE](LICENSE).

@@ -1,14 +1,14 @@
 ---
 name: modelselector-openclaw
 description: "Use when the OpenClaw Control UI chat model picker is one long flat provider-grouped list and picking a model is slow, when you have many providers each with many models, when the user wants a two-column provider/model picker (left = provider navigation, right = only that provider's models), when the per-chat account row (e.g. deepseek:default) should be hidden, or when a previously installed picker enhancement disappeared after an upgrade. Installs, repairs, verifies or uninstalls a browser-side enhancement injected into the Control UI's index.html."
-license: MIT
+license: "MIT-style + attribution + Anthropic exclusion (see LICENSE)"
 compatibility: "Any host that loads a standard SKILL.md and can run PowerShell 5.1+ (or pwsh): DeepSeek Harness (dsh), OpenClaw, Claude Code, Cursor, Dify, Ollama, custom agents. Target is the OpenClaw Control UI web app (browser side). Windows recommended - npm global path auto-detection is built in; -Dist covers non-standard layouts."
 allowed-tools: Bash Read Write
 metadata:
   author: "Pondsi"
-  version: "1.6.0"
+  version: "1.6.1"
   attribution: "Pondsi - attribution is mandatory for any use, including modified variants"
-  license: "MIT"
+  license: "MIT-style + attribution + Anthropic exclusion (see LICENSE)"
 ---
 
 # ModelSelectorOpenClaw
@@ -162,7 +162,7 @@ the newer build and reload themselves.
 - `scripts/pcl-patch.ps1` — idempotent installer/remover (auto-detects the install dir)
 - `scripts/pcl-model-picker.v8.js` — the browser-side enhancement (IIFE, no dependencies)
 
-MIT License with mandatory attribution — credit **Pondsi**. See [LICENSE](LICENSE).
+MIT-style license with mandatory attribution + Anthropic exclusion — credit **Pondsi**; Anthropic, its affiliates, and Claude-related products may not use this project in any form. See the binding Additional Terms in [LICENSE](LICENSE).
 
 ---
 
